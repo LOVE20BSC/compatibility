@@ -448,7 +448,7 @@ contract CompatibilityProbe is CompatBase {
         stakeAs(1, 1e21, 1e18);
         (uint256 rToken, uint256 rParent, uint256 supply) = sortedReserves(pair, address(token));
 
-        (bool ok, uint256 govVotesAdded, uint256 liquiditySharesAdded, uint256 spentToken, uint256 spentParent) =
+        (bool ok, uint256 govPowerAdded, uint256 liquiditySharesAdded, uint256 spentToken, uint256 spentParent) =
             stakeOffRatio();
 
         check(
@@ -459,9 +459,9 @@ contract CompatibilityProbe is CompatBase {
         checkEq(spentToken, (OFF_RATIO_PARENT * rToken) / rParent, "stake.offRatioRemainderStaysWithCaller");
         checkEq(spentParent, OFF_RATIO_PARENT, "stake.offRatioKeepsParentSide");
         check(
-            liquiditySharesAdded != 0 && govVotesAdded == liquiditySharesAdded * PROMISED_PHASES,
+            liquiditySharesAdded != 0 && govPowerAdded == liquiditySharesAdded * PROMISED_PHASES,
             "stake.offRatioCreditsVotesOnWhatLanded",
-            string.concat("shares=", vm.toString(liquiditySharesAdded), " votes=", vm.toString(govVotesAdded))
+            string.concat("shares=", vm.toString(liquiditySharesAdded), " votes=", vm.toString(govPowerAdded))
         );
         (uint256 rTokenAfter, uint256 rParentAfter, uint256 supplyAfter) = sortedReserves(pair, address(token));
         check(
@@ -475,7 +475,7 @@ contract CompatibilityProbe is CompatBase {
     ///      `OFF_RATIO_TOKEN` is far more than the pool ratio allows, so the surplus must stay behind.
     function stakeOffRatio()
         internal
-        returns (bool ok, uint256 govVotesAdded, uint256 liquiditySharesAdded, uint256 spentToken, uint256 spentParent)
+        returns (bool ok, uint256 govPowerAdded, uint256 liquiditySharesAdded, uint256 spentToken, uint256 spentParent)
     {
         uint256 tokenBefore = IERC20Like(address(token)).balanceOf(staker);
         uint256 parentBefore = IERC20Like(wbnbAddress).balanceOf(staker);
@@ -488,7 +488,7 @@ contract CompatibilityProbe is CompatBase {
                 (address(token), OFF_RATIO_TOKEN, OFF_RATIO_PARENT, PROMISED_PHASES, 2, type(uint256).max)
             )
         );
-        if (ok) (govVotesAdded, liquiditySharesAdded) = abi.decode(out, (uint256, uint256));
+        if (ok) (govPowerAdded, liquiditySharesAdded) = abi.decode(out, (uint256, uint256));
 
         spentToken = tokenBefore - IERC20Like(address(token)).balanceOf(staker);
         spentParent = parentBefore - IERC20Like(wbnbAddress).balanceOf(staker);

@@ -59,8 +59,8 @@ contract AuditStakeVotes {
         total = total_;
     }
 
-    function govVotes(address, uint256, uint256 memberId) external view returns (uint256) { return _votes[memberId]; }
-    function totalGovVotes(address, uint256) external view returns (uint256) { return total; }
+    function govPower(address, uint256, uint256 memberId) external view returns (uint256) { return _votes[memberId]; }
+    function totalGovPower(address, uint256) external view returns (uint256) { return total; }
 }
 
 contract CoreAuditFindingsTest is CompatBase {
@@ -247,7 +247,7 @@ contract CoreAuditFindingsTest is CompatBase {
         require(s.submit.proposalIdBySubmitterId(address(s.victim), 1, s.memberId) == proposalId, "Submission was not recorded");
         (uint256 nextMemberId,) = s.member.mint("next");
         vm.expectRevert(
-            abi.encodeWithSelector(IStakeErrors.StakeRightsUsed.selector, address(s.victim), 1, s.memberId)
+            abi.encodeWithSelector(IStakeErrors.GovPowerUsed.selector, address(s.victim), 1, s.memberId)
         );
         s.stake.mergeStake(address(s.victim), s.memberId, nextMemberId);
 
@@ -262,7 +262,7 @@ contract CoreAuditFindingsTest is CompatBase {
         s.submit.submit(address(s.victim), nextMemberId, proposalId, "");
         (uint256 thirdMemberId,) = s.member.mint("third");
         vm.expectRevert(
-            abi.encodeWithSelector(IStakeErrors.StakeRightsUsed.selector, address(s.victim), mergeRound, nextMemberId)
+            abi.encodeWithSelector(IStakeErrors.GovPowerUsed.selector, address(s.victim), mergeRound, nextMemberId)
         );
         s.stake.mergeStake(address(s.victim), nextMemberId, thirdMemberId);
     }
@@ -321,7 +321,7 @@ contract CoreAuditFindingsTest is CompatBase {
         s.vote.vote(address(s.victim), voterId, ids, votes, new bytes[](0));
         (uint256 nextMemberId,) = s.member.mint("next");
         vm.expectRevert(
-            abi.encodeWithSelector(IStakeErrors.StakeRightsUsed.selector, address(s.victim), 1, voterId)
+            abi.encodeWithSelector(IStakeErrors.GovPowerUsed.selector, address(s.victim), 1, voterId)
         );
         s.stake.mergeStake(address(s.victim), voterId, nextMemberId);
         (uint256 mergeBlock,) = s.phase.phaseInfo(3);
