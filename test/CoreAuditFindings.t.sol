@@ -17,7 +17,7 @@ import {Submit} from "@core/Submit.sol";
 import {Vote} from "@core/Vote.sol";
 import {Mint} from "@core/Mint.sol";
 import {LaunchInitParams, DistributorMode} from "@core/interfaces/ILaunch.sol";
-import {ProposalBody, TargetMode} from "@core/interfaces/ISubmit.sol";
+import {ProposalBody, ExecutorMode} from "@core/interfaces/ISubmit.sol";
 import {IStakeErrors} from "@core/interfaces/IStake.sol";
 
 contract AuditToken is ERC20 {
@@ -239,8 +239,8 @@ contract CoreAuditFindingsTest is CompatBase {
         ProposalBody memory body = ProposalBody({
             title: "proposal",
             details: "",
-            target: address(this),
-            targetMode: TargetMode.NoCallback,
+            executor: address(this),
+            executorMode: ExecutorMode.NoCallback,
             creationData: ""
         });
         uint256 proposalId = s.submit.submitNewProposal(address(s.victim), s.memberId, body, "");
@@ -285,8 +285,8 @@ contract CoreAuditFindingsTest is CompatBase {
                 ProposalBody({
                     title: "callback",
                     details: "",
-                    target: address(this),
-                    targetMode: TargetMode.Callback,
+                    executor: address(this),
+                    executorMode: ExecutorMode.Callback,
                     creationData: ""
                 }),
                 ""
@@ -308,8 +308,8 @@ contract CoreAuditFindingsTest is CompatBase {
                 ProposalBody({
                     title: "vote",
                     details: "",
-                    target: address(this),
-                    targetMode: TargetMode.NoCallback,
+                    executor: address(this),
+                    executorMode: ExecutorMode.NoCallback,
                     creationData: ""
                 }),
                 ""
@@ -335,7 +335,7 @@ contract CoreAuditFindingsTest is CompatBase {
         AuditStakeVotes votes = new AuditStakeVotes();
         Submit submit = new Submit(address(phase), address(votes), address(members), 1e16);
         ProposalBody memory body = ProposalBody({
-            title: "proposal", details: "", target: address(this), targetMode: TargetMode.NoCallback,
+            title: "proposal", details: "", executor: address(this), executorMode: ExecutorMode.NoCallback,
             creationData: ""
         });
 
